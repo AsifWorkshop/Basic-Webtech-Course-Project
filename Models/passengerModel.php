@@ -29,7 +29,21 @@ class PassengerModel
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->execute();
 
-            return (int)$this->conn->lastInsertId();
+            $passengerId = (int)$this->conn->lastInsertId();
+
+            $selectSql = "SELECT p.id, p.user_id, p.created_at,
+                                 u.username, u.email, u.phone, u.role, u.is_active, u.profile
+                          FROM {$this->table} p
+                          INNER JOIN users u ON u.id = p.user_id
+                          WHERE p.id = :id
+                          LIMIT 1";
+
+            $selectStmt = $this->conn->prepare($selectSql);
+            $selectStmt->bindValue(':id', $passengerId, PDO::PARAM_INT);
+            $selectStmt->execute();
+
+            $row = $selectStmt->fetch(PDO::FETCH_ASSOC);
+            return $row ?: null;
         } catch (PDOException $e) {
             try {
                 $userModel->deleteUser($userId);
@@ -155,6 +169,22 @@ class PassengerModel
             throw new RuntimeException('Failed to delete passenger.', 0, $e);
         }
     }
+
+    public function passengerCount()
+    {
+        try {
+            $sql = "SELECT COUNT(*) AS total FROM {$this->table}";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute();
+
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return isset($row['total']) ? (int)$row['total'] : 0;
+        } catch (PDOException $e) {
+            error_log('PassengerModel::passengerCount error: ' . $e->getMessage());
+            throw new RuntimeException('Failed to count passengers.', 0, $e);
+        }
+    }
+
 
     public function closeConnection()
     {

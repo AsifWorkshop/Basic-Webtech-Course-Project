@@ -1,0 +1,30 @@
+
+#signup-card.wide {
+    max-width: 620px;
+}
+
+/* ===== Sections ===== */
+.form-section {
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.25rem 0.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-section legend {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary);
+    padding: 0 0.5rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+    #signup-card.wide {
+        max-width: 100%;
+    }
+
+    .form-section {
+        padding: 1rem 1rem 0.25rem;
+    }
+}

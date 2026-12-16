@@ -54,6 +54,7 @@ class Auth
             $_SESSION['role']    = (string)$user['role'];
 
             return [
+                'success' => true,
                 'user_id'  => (int)$user['id'],
                 'username' => $user['username'],
                 'email'    => $user['email'],
@@ -113,6 +114,9 @@ class Auth
                 $passengerModel = new PassengerModel();
                 $profileId = $passengerModel->createPassenger($data);
                 $passengerModel->closeConnection();
+                if ($profileId) {
+                    $profileId["success"] = true;
+                }
                 return $profileId;
             }
 
@@ -120,6 +124,9 @@ class Auth
                 $driverModel = new DriverModel();
                 $profileId = $driverModel->createDriver($data);
                 $driverModel->closeConnection();
+                if ($profileId) {
+                    $profileId["success"] = true;
+                }
                 return $profileId;
             }
 
@@ -127,12 +134,19 @@ class Auth
                 $dispatcherModel = new DispatcherModel();
                 $profileId = $dispatcherModel->createDispatcher($data);
                 $dispatcherModel->closeConnection();
+                if ($profileId) {
+                    $profileId["success"] = true;
+                }
                 return $profileId;
             }
 
             $adminModel = new AdminModel();
             $profileId = $adminModel->createAdmin($data);
             $adminModel->closeConnection();
+
+            if ($profileId) {
+                $profileId["success"] = true;
+            }
             return $profileId;
         } catch (InvalidArgumentException $e) {
             throw $e;
@@ -179,6 +193,7 @@ class Auth
             }
 
             return [
+                'success' => true,
                 'user_id'  => (int)$user['id'],
                 'username' => $user['username'],
                 'email'    => $user['email'],

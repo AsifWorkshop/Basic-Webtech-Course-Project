@@ -284,3 +284,12 @@ CREATE TABLE payments (
   CONSTRAINT chk_payments_paid
     CHECK (payment_status <> 'paid' OR paid_at IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+ALTER TABLE `users`
+ADD COLUMN `profile` VARCHAR(255) NULL DEFAULT NULL AFTER `role`;
+
+ALTER TABLE `drivers`
+ADD COLUMN `vehicle_type` VARCHAR(50) NOT NULL DEFAULT 'car' AFTER `vehicle_model`;

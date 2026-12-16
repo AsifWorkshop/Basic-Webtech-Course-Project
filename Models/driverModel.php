@@ -18,13 +18,20 @@ class DriverModel
     public function createDriver($data)
     {
         $licenseNumber = isset($data['license_number']) ? trim((string)$data['license_number']) : '';
+        $vehicleType   = isset($data['vehicle_type']) ? strtolower(trim((string)$data['vehicle_type'])) : '';
         $vehicleModel  = isset($data['vehicle_model']) ? trim((string)$data['vehicle_model']) : '';
         $vehiclePlate  = isset($data['vehicle_plate']) ? trim((string)$data['vehicle_plate']) : '';
         $isApproved    = isset($data['is_approved']) ? (int)(bool)$data['is_approved'] : 0;
         $availability  = isset($data['availability_status']) ? trim((string)$data['availability_status']) : 'offline';
 
         $allowedAvailability = ['offline', 'available', 'on_trip'];
-        if ($licenseNumber === '' || $vehicleModel === '' || $vehiclePlate === '' || !in_array($availability, $allowedAvailability, true)) {
+        if (
+            $licenseNumber === '' ||
+            $vehicleType === '' ||
+            $vehicleModel === '' ||
+            $vehiclePlate === '' ||
+            !in_array($availability, $allowedAvailability, true)
+        ) {
             throw new InvalidArgumentException('Invalid or missing required driver fields.');
         }
 
@@ -36,20 +43,37 @@ class DriverModel
 
         try {
             $sql = "INSERT INTO {$this->table}
-                        (user_id, license_number, vehicle_model, vehicle_plate, is_approved, availability_status, rating_sum, rating_count)
+                        (user_id, license_number, vehicle_type, vehicle_model, vehicle_plate, is_approved, availability_status, rating_sum, rating_count)
                     VALUES
-                        (:user_id, :license_number, :vehicle_model, :vehicle_plate, :is_approved, :availability_status, 0, 0)";
+                        (:user_id, :license_number, :vehicle_type, :vehicle_model, :vehicle_plate, :is_approved, :availability_status, 0, 0)";
 
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindValue(':license_number', $licenseNumber, PDO::PARAM_STR);
+            $stmt->bindValue(':vehicle_type', $vehicleType, PDO::PARAM_STR);
             $stmt->bindValue(':vehicle_model', $vehicleModel, PDO::PARAM_STR);
             $stmt->bindValue(':vehicle_plate', $vehiclePlate, PDO::PARAM_STR);
             $stmt->bindValue(':is_approved', $isApproved, PDO::PARAM_INT);
             $stmt->bindValue(':availability_status', $availability, PDO::PARAM_STR);
             $stmt->execute();
 
-            return (int)$this->conn->lastInsertId();
+            $driverId = (int)$this->conn->lastInsertId();
+
+            $selectSql = "SELECT d.id, d.user_id, d.license_number, d.vehicle_type, d.vehicle_model, d.vehicle_plate,
+                                 d.is_approved, d.availability_status, d.rating_sum, d.rating_count,
+                                 d.created_at, d.updated_at,
+                                 u.username, u.email, u.phone, u.role, u.is_active, u.profile
+                          FROM {$this->table} d
+                          INNER JOIN users u ON u.id = d.user_id
+                          WHERE d.id = :id
+                          LIMIT 1";
+
+            $selectStmt = $this->conn->prepare($selectSql);
+            $selectStmt->bindValue(':id', $driverId, PDO::PARAM_INT);
+            $selectStmt->execute();
+
+            $row = $selectStmt->fetch(PDO::FETCH_ASSOC);
+            return $row ?: null;
         } catch (PDOException $e) {
             // Roll back the created user row if profile creation fails
             try {
@@ -63,30 +87,38 @@ class DriverModel
         }
     }
 
-
     public function createProfileForUser($userId, $data)
     {
         $userId        = (int)$userId;
         $licenseNumber = isset($data['license_number']) ? trim((string)$data['license_number']) : '';
+        $vehicleType   = isset($data['vehicle_type']) ? strtolower(trim((string)$data['vehicle_type'])) : '';
         $vehicleModel  = isset($data['vehicle_model']) ? trim((string)$data['vehicle_model']) : '';
         $vehiclePlate  = isset($data['vehicle_plate']) ? trim((string)$data['vehicle_plate']) : '';
         $isApproved    = isset($data['is_approved']) ? (int)(bool)$data['is_approved'] : 0;
         $availability  = isset($data['availability_status']) ? trim((string)$data['availability_status']) : 'offline';
 
         $allowedAvailability = ['offline', 'available', 'on_trip'];
-        if ($userId <= 0 || $licenseNumber === '' || $vehicleModel === '' || $vehiclePlate === '' || !in_array($availability, $allowedAvailability, true)) {
+        if (
+            $userId <= 0 ||
+            $licenseNumber === '' ||
+            $vehicleType === '' ||
+            $vehicleModel === '' ||
+            $vehiclePlate === '' ||
+            !in_array($availability, $allowedAvailability, true)
+        ) {
             throw new InvalidArgumentException('Invalid or missing required driver profile fields.');
         }
 
         try {
             $sql = "INSERT INTO {$this->table}
-                        (user_id, license_number, vehicle_model, vehicle_plate, is_approved, availability_status, rating_sum, rating_count)
+                        (user_id, license_number, vehicle_type, vehicle_model, vehicle_plate, is_approved, availability_status, rating_sum, rating_count)
                     VALUES
-                        (:user_id, :license_number, :vehicle_model, :vehicle_plate, :is_approved, :availability_status, 0, 0)";
+                        (:user_id, :license_number, :vehicle_type, :vehicle_model, :vehicle_plate, :is_approved, :availability_status, 0, 0)";
 
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindValue(':license_number', $licenseNumber, PDO::PARAM_STR);
+            $stmt->bindValue(':vehicle_type', $vehicleType, PDO::PARAM_STR);
             $stmt->bindValue(':vehicle_model', $vehicleModel, PDO::PARAM_STR);
             $stmt->bindValue(':vehicle_plate', $vehiclePlate, PDO::PARAM_STR);
             $stmt->bindValue(':is_approved', $isApproved, PDO::PARAM_INT);
@@ -99,6 +131,8 @@ class DriverModel
             throw new RuntimeException('Failed to create driver profile.', 0, $e);
         }
     }
+
+    
 
     public function findById($id)
     {
@@ -316,6 +350,43 @@ class DriverModel
         } catch (PDOException $e) {
             error_log('DriverModel::deleteDriver error: ' . $e->getMessage());
             throw new RuntimeException('Failed to delete driver.', 0, $e);
+        }
+    }
+    
+    public function driverCount()
+    {
+        try {
+            $sql = "SELECT COUNT(*) AS total FROM {$this->table}";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute();
+
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return isset($row['total']) ? (int)$row['total'] : 0;
+        } catch (PDOException $e) {
+            error_log('DriverModel::driverCount error: ' . $e->getMessage());
+            throw new RuntimeException('Failed to count drivers.', 0, $e);
+        }
+    }
+
+    public function getAllDrivers()
+    {
+        try {
+            $sql = "SELECT
+                        d.*,
+                        u.username AS driver_name,
+                        u.email,
+                        u.phone
+                    FROM drivers d
+                    LEFT JOIN users u ON u.id = d.user_id
+                    ORDER BY d.id DESC";
+
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('DriverModel::getAllDrivers PDOException: ' . $e->getMessage());
+            throw new RuntimeException('Failed to fetch drivers list.', 0, $e);
         }
     }
 

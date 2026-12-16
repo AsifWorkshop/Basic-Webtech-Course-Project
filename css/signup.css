@@ -1,0 +1,254 @@
+/* ===== Base ===== */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --bg: #f9fafb;
+    --white: #ffffff;
+    --border: #d1d5db;
+    --error: #dc2626;
+    --success: #16a34a;
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    text-decoration: none;
+    color: var(--primary);
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Header ===== */
+#site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background: var(--white);
+    border-bottom: 1px solid #e5e7eb;
+}
+
+#logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+#main-nav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+#main-nav a {
+    color: var(--text);
+    font-weight: 500;
+}
+
+#main-nav a:hover {
+    color: var(--primary);
+}
+
+/* ===== Main & Card ===== */
+#main-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1rem;
+}
+
+#signup-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--white);
+    padding: 2.5rem 2rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+#signup-heading {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+#signup-title {
+    font-size: 1.8rem;
+    margin-bottom: 0.35rem;
+}
+
+#signup-subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ===== Messages ===== */
+#form-message {
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+}
+
+#form-message:empty {
+    display: none;
+}
+
+#form-message.error {
+    padding: 0.75rem 1rem;
+    background: #fee2e2;
+    color: var(--error);
+}
+
+#form-message.success {
+    padding: 0.75rem 1rem;
+    background: #dcfce7;
+    color: var(--success);
+}
+
+/* ===== Form ===== */
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Profile picture row */
+#upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+#profile_pic {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+}
+
+#upload-status {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+    border: 2px solid var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    text-decoration: none;
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: var(--white);
+    text-decoration: none;
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* ===== Footer of card ===== */
+#signup-footer {
+    margin-top: 1.75rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+
+#signup-footer p + p {
+    margin-top: 0.5rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+    #site-header {
+        padding: 1rem;
+    }
+
+    #main-nav {
+        width: 100%;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    #signup-card {
+        padding: 1.75rem 1.25rem;
+    }
+
+    #upload-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

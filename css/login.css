@@ -1,0 +1,48 @@
+/* Login-page styles.
+   Load after signup.css, which provides the header, form, button, and message styles.
+   This file gives the login card its own smaller width and footer. */
+
+/* ===== Card ===== */
+#login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--white);
+    padding: 2.5rem 2rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+#login-heading {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+#login-title {
+    font-size: 1.8rem;
+    margin-bottom: 0.35rem;
+}
+
+#login-subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ===== Footer ===== */
+#login-footer {
+    margin-top: 1.75rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+
+#login-footer p + p {
+    margin-top: 0.5rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+    #login-card {
+        padding: 1.75rem 1.25rem;
+    }
+}
