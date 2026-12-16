@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.evn
+
+# Uploaded user/profile media
+/uploads/*
+!/uploads/.gitkeep
+
+# Dependencies & build artifacts
+node_modules/
+vendor/
+
+# IDE & OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs & temp files
+*.log
+*.tmp
