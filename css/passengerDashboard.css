@@ -1,0 +1,319 @@
+/* =========================================================
+   RideFlow Passenger Dashboard
+   Load order:
+     1. ../css/signup.css            (tokens, buttons, form fields)
+     2. ../css/admin-dashboard.css   (header, nav, tables, alerts, stat cards)
+     3. ../css/passenger-dashboard.css (this file)
+   ========================================================= */
+
+/* ===== Passenger-only tokens ===== */
+:root {
+    --trip-accent: #2563eb;
+    --rating-star: #f59e0b;
+    --route-line: #cbd5e1;
+}
+
+/* ===== Shared form layout for passenger forms ===== */
+.admin-form {
+    max-width: 560px;
+    background: var(--white);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.admin-form .form-group {
+    margin-bottom: 1.1rem;
+}
+
+.admin-form input[type="text"],
+.admin-form input[type="email"],
+.admin-form input[type="tel"],
+.admin-form input[type="number"],
+.admin-form input[type="password"],
+.admin-form input[type="file"],
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-form input[type="file"] {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.admin-form textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus {
+    outline: none;
+    border-color: var(--trip-accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.admin-form label small {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+/* Request form gets a clear call to action */
+#request-ride-form #request-ride-btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* ===== Active trip card ===== */
+.trip-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--trip-accent);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.trip-card > p:first-child {
+    color: var(--muted);
+}
+
+#active-trip-details p {
+    margin-bottom: 0.7rem;
+    font-size: 0.95rem;
+}
+
+#active-trip-details p:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+}
+
+#active-trip-details #active-trip-cancel-btn {
+    margin-top: 0.75rem;
+}
+
+/* Route: pickup → dropoff */
+#active-trip-pickup,
+#active-trip-dropoff {
+    font-weight: 500;
+}
+
+#active-trip-details p:has(#active-trip-pickup) {
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-radius: var(--radius);
+}
+
+/* Danger-styled cancel action */
+.btn-danger {
+    background: transparent;
+    color: var(--danger-text);
+    border: 2px solid var(--danger-text);
+}
+
+.btn-danger:hover {
+    background: var(--danger-text);
+    color: var(--white);
+    text-decoration: none;
+}
+
+#active-trip-cancel-btn {
+    color: var(--danger-text);
+    border-color: var(--danger-text);
+}
+
+#active-trip-cancel-btn:hover {
+    background: var(--danger-text);
+    color: var(--white);
+}
+
+#active-trip-cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===== Driver offers ===== */
+#driver-offers-title {
+    font-size: 1.2rem;
+    margin: 1.5rem 0 0.9rem;
+}
+
+#driver-offers-body td:last-child {
+    white-space: nowrap;
+}
+
+#driver-offers-body .btn-sm {
+    margin-right: 0.35rem;
+}
+
+/* Rating display in tables */
+.rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.rating::before {
+    content: "★";
+    color: var(--rating-star);
+}
+
+.rating-empty {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+/* ===== Passenger status badges (extend the shared set) ===== */
+.status-badge.is-accepted,
+.status-badge.is-assigned {
+    background: var(--info-bg);
+    color: var(--info-text);
+}
+
+.status-badge.is-in-progress,
+.status-badge.is-ongoing {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.status-badge.is-searching,
+.status-badge.is-requested {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+/* ===== Ride history filter ===== */
+#history-section .filter-bar {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+}
+
+/* ===== Rating panel ===== */
+.rate-panel {
+    margin-top: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--rating-star);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.rate-panel h3 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.rate-panel .admin-form {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    max-width: 100%;
+}
+
+/* ===== Profile ===== */
+.profile-summary {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    max-width: 560px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.profile-summary .avatar-lg {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+}
+
+.profile-meta p {
+    margin: 0;
+}
+
+.profile-meta #passenger-profile-display-name {
+    font-size: 1.15rem;
+    color: var(--text);
+}
+
+#passenger-profile-role-badge {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.8rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+}
+
+/* Profile form pieces */
+#passenger-profile-form .form-group input[type="file"] {
+    padding: 0.45rem;
+}
+
+#passenger-profile-form input:disabled {
+    background: var(--neutral-bg);
+    cursor: not-allowed;
+}
+
+/* ===== Empty state inside tables ===== */
+#history-table-body:empty::after,
+#driver-offers-body:empty::after {
+    content: "Nothing to show yet.";
+    display: block;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+    .admin-form {
+        padding: 1.25rem;
+    }
+
+    .trip-card {
+        padding: 1.25rem;
+    }
+
+    .profile-summary {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .form-actions .btn {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    #history-section .filter-bar {
+        max-width: 100%;
+    }
+}

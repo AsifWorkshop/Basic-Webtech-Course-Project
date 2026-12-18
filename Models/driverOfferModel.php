@@ -311,6 +311,45 @@ class DriverOfferModel
         }
     }
 
+
+    public function getOffersWithDriverDetailsByTripId($tripId)
+    {
+        try {
+            $sql = "SELECT o.id AS offer_id,
+                           o.trip_id,
+                           o.driver_id,
+                           o.dispatcher_id,
+                           o.driver_proposed_fare,
+                           o.status,
+                           o.sent_at,
+                           o.responded_at,
+                           u.username AS driver_name,
+                           d.vehicle_model,
+                           d.vehicle_type,
+                           d.vehicle_plate,
+                           d.rating_sum,
+                           d.rating_count,
+                           CASE
+                               WHEN d.rating_count > 0 THEN ROUND(d.rating_sum / d.rating_count, 1)
+                               ELSE NULL
+                           END AS rating
+                    FROM {$this->table} o
+                    LEFT JOIN drivers d ON d.id = o.driver_id
+                    LEFT JOIN users u ON u.id = d.user_id
+                    WHERE o.trip_id = :trip_id
+                    ORDER BY o.sent_at DESC, o.id DESC";
+
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindValue(':trip_id', (int)$tripId, PDO::PARAM_INT);
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('DriverOfferModel::getOffersWithDriverDetailsByTripId SQL error: ' . $e->getMessage());
+            throw new RuntimeException('Failed to fetch driver offers for trip.', 0, $e);
+        }
+    }
+
     public function closeConnection()
     {
         $this->database->closeConnection();

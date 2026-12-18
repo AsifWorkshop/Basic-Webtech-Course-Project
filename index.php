@@ -8,6 +8,7 @@ require_once __DIR__ . '/Filters/authFilter.php';
 require_once __DIR__ . '/Filters/uploadFilter.php';
 require_once __DIR__ . '/Controls/authControl.php';
 require_once __DIR__ . '/Controls/adminDashboardControl.php';
+require_once __DIR__ . '/Controls/passengerDashboardControl.php';
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
@@ -54,6 +55,8 @@ $authFilter = new AuthFilter();
 $auth = new Auth();
 $upload = new UploadFilter();
 $adminControl = new AdminDashboardControl();
+$passengerControl=new PassengerDashboardControl();
+
 $route = $method . ' /' . $path;
 
 try {
@@ -130,6 +133,95 @@ try {
 
             $result = $adminControl->updateAdminProfile($input, $_FILES ?? []);
             $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+        'GET /api/passenger/profile' => (function () use ($passengerControl, $authFilter) {
+            $result = $passengerControl->getPassengerProfile();
+            $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+        'POST /api/passenger/profile' => (function () use ($passengerControl, $authFilter) {
+            $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+            if (stripos($contentType, 'application/json') !== false) {
+                $raw = file_get_contents('php://input');
+                $payload = json_decode($raw, true);
+                $input = is_array($payload) ? $payload : [];
+            } else {
+                $input = $_POST;
+            }
+
+            $result = $passengerControl->updatePassengerProfile($input, $_FILES ?? []);
+            $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+
+
+        'POST /api/passenger/rides' => (function () use ($passengerControl, $authFilter) {
+            $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+            if (stripos($contentType, 'application/json') !== false) {
+                $raw = file_get_contents('php://input');
+                $payload = json_decode($raw, true);
+                $input = is_array($payload) ? $payload : [];
+            } else {
+                $input = $_POST;
+            }
+
+            $result = $passengerControl->requestRide($input);
+            $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+        'GET /api/passenger/rides/active' => (function () use ($passengerControl, $authFilter) {
+            $result = $passengerControl->getActiveRide();
+            $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+        'POST /api/passenger/rides/cancel' => (function () use ($passengerControl, $authFilter) {
+            $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+            if (stripos($contentType, 'application/json') !== false) {
+                $raw = file_get_contents('php://input');
+                $payload = json_decode($raw, true);
+                $input = is_array($payload) ? $payload : [];
+            } else {
+                $input = $_POST;
+            }
+
+            $result = $passengerControl->cancelRide($input);
+            $code = isset($result['status']) ? (int)$result['status'] : 200;
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+
+        'GET /api/passenger/rides/offers' => (function () use ($passengerControl, $authFilter) {
+            $tripId = isset($_GET['trip_id']) ? (int)$_GET['trip_id'] : 0;
+            $result = $passengerControl->getRideOffers($tripId);
+            $code = (int)($result['status'] ?? 200);
+            unset($result['status']);
+            return $authFilter->sendResponse($code, $result);
+        })(),
+
+        'POST /api/passenger/rides/offers/accept' => (function () use ($passengerControl, $authFilter) {
+            $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+            if (stripos($contentType, 'application/json') !== false) {
+                $raw = file_get_contents('php://input');
+                $payload = json_decode($raw, true);
+                $input = is_array($payload) ? $payload : [];
+            } else {
+                $input = $_POST;
+            }
+
+            $result = $passengerControl->acceptRideOffer($input);
+            $code = (int)($result['status'] ?? 200);
             unset($result['status']);
             return $authFilter->sendResponse($code, $result);
         })(),
